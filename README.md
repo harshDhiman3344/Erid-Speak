@@ -15,17 +15,6 @@ The layout uses a retro 8-bit desktop window theme, featuring pixel-art fonts, s
 
 ---
 
-## Core Features
-
-*   **Pixel-Art Theme**: Beige windows with blocky dropshadows and accent title bars (orange/teal), loading Google's `Press Start 2P` and `VT323` fonts.
-*   **PIP Oscilloscope**: A tiny visualizer monitor (`75px` x `45px`) nested in the corner of the diagnostics card, showing raw wave patterns or static signal noise.
-*   **Pentapod Radar**: An SVG coordinate grid representing Rocky's physical state. Vertices pulse and scale matching active chord vibrations.
-*   **Mood Matrix**: Modifies Rocky's vocalizations across 7 scale types (Canon, Scientific, Curious, Excited, Confused, Jazz, and Sleepy).
-*   **Dictionary Lookup**: A quick-toggle panel containing base vocabulary chords.
-*   **Audio Recording**: Arm the "REC WAV" checkbox to compile your transmission and export it as a downloadable audio file.
-
----
-
 ## Technical Details
 
 ### 1. Sound Synthesis & Dynamic Compression
@@ -65,19 +54,4 @@ Eridian writing consists of coordinates drawn on a grid. I mapped the 12 semi-to
 
 3. Open your browser and navigate to the local link (typically `http://localhost:5173`).
 4. **Resolution Note**: Keep your browser zoom level set to **100% or 120%** to ensure the panels fit cleanly inside the screen window.
-
 ---
-
-## AI Declaration of Usage
-
-This project was built with the assistance of an AI coding assistant (Antigravity). The extent of AI usage is declared below:
-
-*   **AI Contributions**:
-    *   Setup and configuration of boilerplate Vite + React structure.
-    *   Assistance in wiring the Tone.js effects chain node routing (Vibrato, Delay, Reverb, Compressor).
-    *   Help mapping raw pitch strings into VexFlow `StaveNote` key inputs and binding accidental modifiers.
-*   **Human Contributions**:
-    *   Iterative design of the grid layout and migration from dark CRT dashboard styles to the retro cream pixel-art theme.
-    *   Debugging logic state hooks (fixing the async loop synchronization thread that stopped playback at the starting beep).
-    *   Resolving CSS scaling bugs and enforcing viewport bounds so the UI fits cleanly on a single page.
-    *   Writing and styling the SVG pentapod biometrics animation and canvas visualizer.
