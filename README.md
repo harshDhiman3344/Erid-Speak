@@ -61,6 +61,8 @@ Eridian writing consists of coordinates drawn on a grid. I mapped the 12 semi-to
    ```bash
    npm run dev
    ```
+3. Open your browser and point it to the printed URL (typically `http://localhost:5173`).
+
 3. Open your browser and navigate to the local link (typically `http://localhost:5173`).
 4. **Resolution Note**: Keep your browser zoom level set to **100% or 120%** to ensure the panels fit cleanly inside the screen window.
 
