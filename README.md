@@ -2,7 +2,7 @@
 
 This is a single-page web app inspired by Andy Weir's book *Project Hail Mary*. It translates English phrases into the musical, chord-based language of the Eridian character Rocky. 
 
-The layout uses a retro 8-bit desktop window theme, featuring pixel-art fonts, sharp borders, cream panel containers, and a light blue grid background.
+The layout has a retro 8-bit desktop window theme with pixel art type fonts
 
 ---
 
