@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Renderer, Stave, StaveNote, Formatter, Accidental } from 'vexflow';
 
 interface SheetMusicProps {
-  chords: string[][]; // e.g. [["C4", "E4", "G4"], ["D4", "F4", "A4"]]
+  chords: string[][];
 }
 
 export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
@@ -17,42 +17,39 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
     if (chords.length === 0) {
       // Draw an empty stave
       const renderer = new Renderer(containerRef.current, Renderer.Backends.SVG);
-      renderer.resize(300, 140);
+      renderer.resize(300, 130);
       const context = renderer.getContext();
       
-      // Styling context to match dark spacecraft UI
-      context.setFillStyle('#f5b971');
-      context.setStrokeStyle('#f5b971');
+      context.setFillStyle('#2d2424');
+      context.setStrokeStyle('#2d2424');
 
-      const stave = new Stave(10, 10, 280);
+      const stave = new Stave(10, 5, 280);
       stave.addClef('treble');
       stave.setContext(context).draw();
       return;
     }
 
-    // Dynamic width based on the number of chords to make a scrolling paper-tape feel
-    const noteWidth = 100;
-    const padding = 60;
-    const staveWidth = chords.length * noteWidth + padding + 40;
-    const height = 140;
+    // Dynamic width based on the number of chords to support scrolling stave tape
+    const noteWidth = 90;
+    const padding = 50;
+    const staveWidth = chords.length * noteWidth + padding + 30;
+    const height = 130;
 
     const renderer = new Renderer(containerRef.current, Renderer.Backends.SVG);
     renderer.resize(staveWidth, height);
     const context = renderer.getContext();
 
-    // Custom stylings for staff elements
-    context.setFillStyle('#f5b971');
-    context.setStrokeStyle('#f5b971');
+    // Solid dark brown style for high-contrast on beige card
+    context.setFillStyle('#2d2424');
+    context.setStrokeStyle('#2d2424');
 
-    const stave = new Stave(10, 10, staveWidth - 20);
+    const stave = new Stave(10, 5, staveWidth - 20);
     stave.addClef('treble');
     stave.setContext(context).draw();
 
     try {
-      // Map Rocky's notes to VexFlow's format
       const staveNotes = chords.map((chord) => {
         const keys = chord.map((note) => {
-          // Convert note structure: "C#4" -> "c#/4", "Bb3" -> "bb/3"
           const match = note.match(/^([A-G])(#|b)?(\d)$/i);
           if (!match) return 'c/4';
           const letter = match[1].toLowerCase();
@@ -66,10 +63,9 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
           duration: 'q',
         });
 
-        // Add matching styling to individual notes
-        staveNote.setStyle({ fillStyle: '#ff9d42', strokeStyle: '#f5b971' });
+        // Match notes to our dark retro outline theme
+        staveNote.setStyle({ fillStyle: '#2d2424', strokeStyle: '#2d2424' });
 
-        // Bind accidentals to keys
         chord.forEach((note, idx) => {
           const match = note.match(/^([A-G])(#|b)?(\d)$/i);
           if (match && match[2]) {
@@ -80,23 +76,20 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
         return staveNote;
       });
 
-      // Format and render notes on the staff
       Formatter.FormatAndDraw(context, stave, staveNotes);
 
-      // Customize output SVG paths to glow orange
+      // Final SVG overrides to clean up default black strokes and remove filters
       const svgElement = containerRef.current.querySelector('svg');
       if (svgElement) {
-        // Apply sci-fi HUD styling filters
-        svgElement.style.filter = 'drop-shadow(0 0 3px rgba(255, 157, 66, 0.4))';
+        svgElement.style.filter = 'none'; // Clear old glows
         svgElement.querySelectorAll('path').forEach((path) => {
-          // If vexflow colored it black, swap with console amber
           const currentStroke = path.getAttribute('stroke');
           const currentFill = path.getAttribute('fill');
           if (currentStroke === '#000000' || currentStroke === 'black' || !currentStroke) {
-            path.setAttribute('stroke', '#f5b971');
+            path.setAttribute('stroke', '#2d2424');
           }
           if (currentFill === '#000000' || currentFill === 'black' || !currentFill) {
-            path.setAttribute('fill', '#ff9d42');
+            path.setAttribute('fill', '#2d2424');
           }
         });
       }
@@ -106,8 +99,21 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
   }, [chords]);
 
   return (
-    <div className="w-full overflow-x-auto bg-[#0a0c16]/50 p-4 border border-[#f5b971]/20 rounded-lg flex items-center justify-start scrollbar-thin">
-      <div ref={containerRef} className="min-w-full" />
+    <div 
+      className="scrollbar-thin"
+      style={{
+        width: '100%',
+        overflowX: 'auto',
+        background: '#fff9e6', // Soft light yellow-paper background matching TV Visualizer
+        padding: '6px',
+        border: '2px solid #2d2424',
+        borderRadius: '4px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-start'
+      }}
+    >
+      <div ref={containerRef} style={{ minWidth: '100%' }} />
     </div>
   );
 };

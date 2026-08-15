@@ -14,7 +14,6 @@ export const Visualizer: React.FC = () => {
     let animationId: number;
     const analyser = rockyAudioEngine.getAnalyser();
 
-    // Resize handler
     const resizeCanvas = () => {
       const rect = canvas.getBoundingClientRect();
       canvas.width = rect.width * window.devicePixelRatio;
@@ -41,14 +40,14 @@ export const Visualizer: React.FC = () => {
       const w = canvas.width / window.devicePixelRatio;
       const h = canvas.height / window.devicePixelRatio;
 
-      // 1. CRT motion blur background clearing
-      ctx.fillStyle = 'rgba(5, 6, 13, 0.2)';
+      // 1. Draw solid retro grid background
+      ctx.fillStyle = '#fff9e6';
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Draw spaceship terminal grid lines
-      ctx.strokeStyle = 'rgba(245, 185, 113, 0.03)';
+      // 2. Draw blocky screen grid lines
+      ctx.strokeStyle = '#f2e2be';
       ctx.lineWidth = 1;
-      const gridSize = 40;
+      const gridSize = 16; // smaller grid for tiny corner screen
       for (let x = 0; x < w; x += gridSize) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -62,20 +61,19 @@ export const Visualizer: React.FC = () => {
         ctx.stroke();
       }
 
-      // 3. Draw oscilloscope centerline
-      ctx.strokeStyle = 'rgba(255, 157, 66, 0.05)';
+      // 3. Draw centerline
+      ctx.strokeStyle = 'rgba(45, 36, 36, 0.15)';
       ctx.beginPath();
       ctx.moveTo(0, h / 2);
       ctx.lineTo(w, h / 2);
       ctx.stroke();
 
-      // 4. Retrieve audio data or simulate thermal antenna noise
+      // 4. Retrieve audio data or simulate electromagnetic background static
       let waveData = new Float32Array(256);
       let isPlaying = false;
 
       if (analyser) {
         const values = analyser.getValue() as Float32Array;
-        // check if values actually have audio (not just silence zeroes)
         let sumSquare = 0;
         for (let i = 0; i < values.length; i++) {
           waveData[i] = values[i];
@@ -87,26 +85,24 @@ export const Visualizer: React.FC = () => {
         }
       }
 
-      // If silent, inject standard sci-fi white/thermal background static
+      // Silent state static noise
       if (!isPlaying) {
         for (let i = 0; i < waveData.length; i++) {
-          waveData[i] = (Math.random() - 0.5) * 0.02; // Small background electromagnetic flutter
+          waveData[i] = (Math.random() - 0.5) * 0.03;
         }
       }
 
-      // 5. Draw the Waveform (Oscilloscope)
-      ctx.strokeStyle = isPlaying ? '#ff9d42' : '#f5b971';
-      ctx.lineWidth = isPlaying ? 2.5 : 1.5;
-      ctx.shadowBlur = isPlaying ? 10 : 3;
-      ctx.shadowColor = '#ff9d42';
+      // 5. Draw the Waveform (Solid Pixel style - no neon glow)
+      ctx.strokeStyle = isPlaying ? '#f08134' : '#2d2424'; // Orange when playing, Brown when idle
+      ctx.lineWidth = isPlaying ? 2 : 1;
+      ctx.shadowBlur = 0; // No glowing effects
 
       ctx.beginPath();
       const sliceWidth = w / waveData.length;
       let x = 0;
 
       for (let i = 0; i < waveData.length; i++) {
-        // waveData values range from -1.0 to 1.0, map to canvas height
-        const v = waveData[i] * 1.2; // slight scale boost for visibility
+        const v = waveData[i] * 1.1;
         const y = (v * h) / 2 + h / 2;
 
         if (i === 0) {
@@ -119,27 +115,22 @@ export const Visualizer: React.FC = () => {
       ctx.lineTo(w, h / 2);
       ctx.stroke();
 
-      // Reset shadow for standard elements
-      ctx.shadowBlur = 0;
-
-      // 6. Draw floating energy particles
-      // If audio is playing, spawn particles matching wave spikes
-      if (isPlaying && Math.random() < 0.3) {
+      // 6. Draw floating blocky particles
+      if (isPlaying && Math.random() < 0.2) {
         particles.push({
           x: Math.random() * w,
-          y: h - 10,
-          size: Math.random() * 3 + 1,
-          speedY: -(Math.random() * 1.5 + 0.5),
+          y: h - 4,
+          size: Math.random() * 2 + 1, // smaller pixel particles
+          speedY: -(Math.random() * 1.2 + 0.3),
           alpha: 1.0,
-          color: Math.random() > 0.5 ? '#57ffb3' : '#f5b971' // Success Green or Accent Amber
+          color: Math.random() > 0.5 ? '#5db3a4' : '#f08134' // Teal or Orange
         });
       }
 
-      // Render/update particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.y += p.speedY;
-        p.alpha -= 0.01;
+        p.alpha -= 0.02;
 
         if (p.alpha <= 0 || p.y < 0) {
           particles.splice(i, 1);
@@ -148,23 +139,10 @@ export const Visualizer: React.FC = () => {
 
         ctx.fillStyle = p.color;
         ctx.globalAlpha = p.alpha;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        // Draw square pixel particles instead of circles
+        ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
       }
       ctx.globalAlpha = 1.0;
-
-      // 7. NASA-style console text overlay (only draw if height allows)
-      if (h >= 75) {
-        ctx.font = '9px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(245, 185, 113, 0.4)';
-        ctx.fillText(`OSC: ${isPlaying ? 'ACTIVE' : 'STANDBY'}`, 12, 20);
-        ctx.fillText(`FREQ_RES: 256B | W_FORM: SINE_COMP`, 12, 32);
-      } else {
-        ctx.font = '7px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(245, 185, 113, 0.3)';
-        ctx.fillText(`OSC`, 6, 12);
-      }
     };
 
     draw();
@@ -176,10 +154,8 @@ export const Visualizer: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-full h-full bg-[#05060d] overflow-hidden">
+    <div className="relative w-full h-full bg-[#000] overflow-hidden">
       <canvas ref={canvasRef} className="w-full h-full block" />
-      {/* HUD scanline effect */}
-      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%] z-10" />
     </div>
   );
 };
