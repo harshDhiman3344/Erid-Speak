@@ -19,33 +19,27 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  // Input State
-  const [transcript, setTranscript] = useState<string>("Hello Rocky Friend");
-  const [isListening, setIsListening] = useState<boolean>(false);
+  const [transcript, setTranscript] = useState("Hello Rocky Friend");
+  const [isListening, setIsListening] = useState(false);
   const [currentMode, setCurrentMode] = useState<FunMode>("canon");
-  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  // Audio Playback State
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [playingWordIndex, setPlayingWordIndex] = useState<number>(-1);
-  const [volume, setVolume] = useState<number>(0);
-  const [tempoWpm, setTempoWpm] = useState<number>(65);
-  const [recordActive, setRecordActive] = useState<boolean>(false);
-  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string>("");
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playingWordIndex, setPlayingWordIndex] = useState(-1);
+  const [volume, setVolume] = useState(0);
+  const [tempoWpm, setTempoWpm] = useState(65);
+  const [recordActive, setRecordActive] = useState(false);
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState("");
 
-  // UI overlays
-  const [showDictionary, setShowDictionary] = useState<boolean>(false);
+  const [showDictionary, setShowDictionary] = useState(false);
 
-  // References
   const recognitionRef = useRef<any>(null);
-  const playLoopRef = useRef<boolean>(false);
+  const playLoopRef = useRef(false);
 
-  // Translate inputs in real-time
   const translation = useMemo(() => {
     return translateEnglishToRocky(transcript, currentMode);
   }, [transcript, currentMode]);
 
-  // Speech Recognition setup
   useEffect(() => {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -84,12 +78,10 @@ export default function App() {
     recognitionRef.current = recognition;
   }, []);
 
-  // Update volume
   useEffect(() => {
     rockyAudioEngine.setVolume(volume);
   }, [volume]);
 
-  // Abort control hook
   useEffect(() => {
     if (!isPlaying) {
       rockyAudioEngine.stopAll();
@@ -120,12 +112,11 @@ export default function App() {
     }
     if (!translation || translation.items.length === 0) return;
 
-    // Set play loop state directly and synchronously to prevent early abort
     playLoopRef.current = true;
     setIsPlaying(true);
     rockyAudioEngine.init();
 
-    // Small spaceship activation beep
+    // Start-up audio indicator signal
     const synthCtx = new window.AudioContext();
     const osc = synthCtx.createOscillator();
     const gainNode = synthCtx.createGain();
@@ -143,7 +134,6 @@ export default function App() {
       rockyAudioEngine.startRecording();
     }
 
-    // Play Rocky's chords sequentially
     for (let i = 0; i < translation.items.length; i++) {
       if (!playLoopRef.current) {
         break;
@@ -180,8 +170,7 @@ export default function App() {
     rockyAudioEngine.playChord(item.notes, 0.55);
   };
 
-  // Avatar pulse
-  const [avatarPulse, setAvatarPulse] = useState<number>(0);
+  const [avatarPulse, setAvatarPulse] = useState(0);
   useEffect(() => {
     let id: number;
     const tick = () => {
@@ -231,21 +220,13 @@ export default function App() {
 
   return (
     <div className="crt-screen app-wrapper">
-      
-      {/* 1. Header (Compact, No Grow) */}
       <header className="header-bar" style={{ justifyContent: 'center' }}>
         <h1 style={{ fontSize: '14px', margin: 0, color: '#fff', fontWeight: 'bold', fontFamily: 'var(--font-pixel)' }}>ERID SPEAK</h1>
       </header>
 
-      {/* 2. Main layout splits left and right columns */}
       <main className="main-layout">
-        
-        {/* Left Column: Diagnostics (Avatar, Scope, Mood) */}
         <section className="diagnostics-col">
-          
-          {/* Combined Biometrics and Scope Card */}
           <div className="terminal-panel diagnostics-card">
-            {/* Window title bar */}
             <div className="window-header header-orange">
               <span className="window-title">Diagnostics</span>
               <div className="window-controls">
@@ -256,14 +237,11 @@ export default function App() {
             </div>
 
             <div className="window-body" style={{ position: 'relative' }}>
-              {/* TV Screen scope in the corner */}
               <div className="tv-scope">
                 <Visualizer />
               </div>
 
-              {/* Centered Avatar and Status metrics below title */}
               <div className="avatar-status-container">
-                {/* Pentapod Radar */}
                 <div className="radar-wrapper">
                   <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%' }}>
                     <polygon points="50,10 88,38 73,82 27,82 12,38" fill="none" stroke="#2d2424" strokeWidth="1.5" />
@@ -278,7 +256,6 @@ export default function App() {
                   </svg>
                 </div>
 
-                {/* Status metrics details */}
                 <div className="status-details">
                   <span style={{ fontSize: '11px', color: 'rgba(45, 36, 36, 0.6)', textTransform: 'uppercase', lineHeight: '1', fontWeight: 'bold' }}>Rocky State</span>
                   <span style={{ fontSize: '18px', fontWeight: 'bold', color: themeColors.glow, textTransform: 'uppercase', lineHeight: '1.2', marginTop: '2px', fontFamily: 'var(--font-pixel)' }}>{currentMode}</span>
@@ -290,7 +267,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Emotional Modes - Compact grid */}
           <div className="terminal-panel mood-matrix-card">
             <div className="window-header header-teal">
               <span className="window-title">Mood Matrix</span>
@@ -329,10 +305,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Right Column: Main Simplifed Interface (Enter -> Translate -> Transmit) */}
         <section className="hub-col">
-          
-          {/* Transmission card */}
           <div className="terminal-panel hub-card">
             <div className="window-header header-teal">
               <span className="window-title">Transmission HUB</span>
@@ -344,7 +317,6 @@ export default function App() {
             </div>
 
             <div className="window-body">
-              {/* 1. Enter Message (Unified Text Input + Mic Icon) */}
               <div className="input-row">
                 <label style={{ fontSize: '13px', fontFamily: 'var(--font-mono)', color: 'rgba(45, 36, 36, 0.8)', textTransform: 'uppercase', lineHeight: '1', marginBottom: '2px', fontWeight: 'bold' }}>1. Enter English Message</label>
                 <div className="input-with-icon">
@@ -366,7 +338,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Dictionary Panel overlay inside Hub */}
               {showDictionary && (
                 <div className="dict-panel-overlay">
                   <div className="dict-grid">
@@ -387,12 +358,10 @@ export default function App() {
                 </div>
               )}
 
-              {/* 2. Translated Notes (Live Amber Output Chords + Unicode + SVG Eridian glyphs) */}
               <div className="chords-panel">
                 <label style={{ fontSize: '13px', fontFamily: 'var(--font-mono)', color: 'rgba(45, 36, 36, 0.8)', textTransform: 'uppercase', lineHeight: '1', marginBottom: '2px', fontWeight: 'bold' }}>2. Translated Eridian Resonance Chords</label>
                 
                 <div className="chords-display-box">
-                  {/* Notes and unicode symbols */}
                   <div className="chords-text-row">
                     <div className="font-digital" style={{ fontSize: '16px', color: 'var(--accent-primary)', letterSpacing: '0.5px', fontWeight: 'bold' }}>
                       {translation?.items.length > 0 ? (
@@ -420,7 +389,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Eridian coordinates glyph rows */}
                   {translation && translation.items.length > 0 && (
                     <div className="glyphs-row">
                       {translation.items.map((item, idx) => (
@@ -447,7 +415,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 3. Musical sheet staff notation */}
               <div className="sheet-notation-row">
                 <label style={{ fontSize: '13px', fontFamily: 'var(--font-mono)', color: 'rgba(45, 36, 36, 0.8)', textTransform: 'uppercase', lineHeight: '1', marginBottom: '2px', fontWeight: 'bold' }}>3. Sheet Notation</label>
                 <div className="sheet-scale-wrap">
@@ -455,9 +422,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 4. Play notes (Transmit controls) */}
               <div className="control-bar">
-                {/* Play buttons */}
                 <div style={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
                   <button
                     onClick={startPlayback}
@@ -479,9 +444,7 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Sliders and recorder downloads */}
                 <div className="control-bar-widgets">
-                  {/* Volume slider */}
                   <div className="widget-box">
                     <Volume2 size={13} style={{ color: '#2d2424' }} />
                     <input
@@ -496,7 +459,6 @@ export default function App() {
                     <span style={{ width: '40px', textAlign: 'right', fontWeight: 'bold' }}>{volume} dB</span>
                   </div>
 
-                  {/* Tempo slider */}
                   <div className="widget-box">
                     <Settings size={13} style={{ color: '#2d2424' }} />
                     <input
@@ -511,7 +473,6 @@ export default function App() {
                     <span style={{ width: '50px', textAlign: 'right', fontWeight: 'bold' }}>{tempoWpm} WPM</span>
                   </div>
 
-                  {/* Recorder Arm */}
                   <div className="widget-box">
                     <label htmlFor="recordToggle" style={{ cursor: 'pointer', fontWeight: 'bold' }}>REC WAV</label>
                     <input
