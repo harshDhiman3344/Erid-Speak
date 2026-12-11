@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { rockyAudioEngine } from '../services/rockyEngine';
 
 export const Visualizer: React.FC = () => {
@@ -23,7 +23,6 @@ export const Visualizer: React.FC = () => {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Particle systems
     interface Particle {
       x: number;
       y: number;
@@ -40,14 +39,12 @@ export const Visualizer: React.FC = () => {
       const w = canvas.width / window.devicePixelRatio;
       const h = canvas.height / window.devicePixelRatio;
 
-      // 1. Draw solid retro grid background
       ctx.fillStyle = '#fff9e6';
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Draw blocky screen grid lines
       ctx.strokeStyle = '#f2e2be';
       ctx.lineWidth = 1;
-      const gridSize = 16; // smaller grid for tiny corner screen
+      const gridSize = 16;
       for (let x = 0; x < w; x += gridSize) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -61,14 +58,12 @@ export const Visualizer: React.FC = () => {
         ctx.stroke();
       }
 
-      // 3. Draw centerline
       ctx.strokeStyle = 'rgba(45, 36, 36, 0.15)';
       ctx.beginPath();
       ctx.moveTo(0, h / 2);
       ctx.lineTo(w, h / 2);
       ctx.stroke();
 
-      // 4. Retrieve audio data or simulate electromagnetic background static
       let waveData = new Float32Array(256);
       let isPlaying = false;
 
@@ -85,17 +80,15 @@ export const Visualizer: React.FC = () => {
         }
       }
 
-      // Silent state static noise
       if (!isPlaying) {
         for (let i = 0; i < waveData.length; i++) {
           waveData[i] = (Math.random() - 0.5) * 0.03;
         }
       }
 
-      // 5. Draw the Waveform (Solid Pixel style - no neon glow)
-      ctx.strokeStyle = isPlaying ? '#f08134' : '#2d2424'; // Orange when playing, Brown when idle
+      ctx.strokeStyle = isPlaying ? '#f08134' : '#2d2424';
       ctx.lineWidth = isPlaying ? 2 : 1;
-      ctx.shadowBlur = 0; // No glowing effects
+      ctx.shadowBlur = 0;
 
       ctx.beginPath();
       const sliceWidth = w / waveData.length;
@@ -115,15 +108,14 @@ export const Visualizer: React.FC = () => {
       ctx.lineTo(w, h / 2);
       ctx.stroke();
 
-      // 6. Draw floating blocky particles
       if (isPlaying && Math.random() < 0.2) {
         particles.push({
           x: Math.random() * w,
           y: h - 4,
-          size: Math.random() * 2 + 1, // smaller pixel particles
+          size: Math.random() * 2 + 1,
           speedY: -(Math.random() * 1.2 + 0.3),
           alpha: 1.0,
-          color: Math.random() > 0.5 ? '#5db3a4' : '#f08134' // Teal or Orange
+          color: Math.random() > 0.5 ? '#5db3a4' : '#f08134'
         });
       }
 
@@ -139,7 +131,6 @@ export const Visualizer: React.FC = () => {
 
         ctx.fillStyle = p.color;
         ctx.globalAlpha = p.alpha;
-        // Draw square pixel particles instead of circles
         ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
       }
       ctx.globalAlpha = 1.0;

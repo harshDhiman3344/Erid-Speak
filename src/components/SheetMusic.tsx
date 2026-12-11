@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Renderer, Stave, StaveNote, Formatter, Accidental } from 'vexflow';
 
 interface SheetMusicProps {
@@ -10,16 +10,12 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
 
   useEffect(() => {
     if (!containerRef.current) return;
-
-    // Clear previous drawing
     containerRef.current.innerHTML = '';
 
     if (chords.length === 0) {
-      // Draw an empty stave
       const renderer = new Renderer(containerRef.current, Renderer.Backends.SVG);
       renderer.resize(300, 130);
       const context = renderer.getContext();
-      
       context.setFillStyle('#2d2424');
       context.setStrokeStyle('#2d2424');
 
@@ -29,7 +25,6 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
       return;
     }
 
-    // Dynamic width based on the number of chords to support scrolling stave tape
     const noteWidth = 90;
     const padding = 50;
     const staveWidth = chords.length * noteWidth + padding + 30;
@@ -39,7 +34,6 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
     renderer.resize(staveWidth, height);
     const context = renderer.getContext();
 
-    // Solid dark brown style for high-contrast on beige card
     context.setFillStyle('#2d2424');
     context.setStrokeStyle('#2d2424');
 
@@ -59,11 +53,10 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
         });
 
         const staveNote = new StaveNote({
-          keys: keys,
-          duration: 'q',
+          keys,
+          duration: 'q'
         });
 
-        // Match notes to our dark retro outline theme
         staveNote.setStyle({ fillStyle: '#2d2424', strokeStyle: '#2d2424' });
 
         chord.forEach((note, idx) => {
@@ -78,10 +71,9 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
 
       Formatter.FormatAndDraw(context, stave, staveNotes);
 
-      // Final SVG overrides to clean up default black strokes and remove filters
       const svgElement = containerRef.current.querySelector('svg');
       if (svgElement) {
-        svgElement.style.filter = 'none'; // Clear old glows
+        svgElement.style.filter = 'none';
         svgElement.querySelectorAll('path').forEach((path) => {
           const currentStroke = path.getAttribute('stroke');
           const currentFill = path.getAttribute('fill');
@@ -104,7 +96,7 @@ export const SheetMusic: React.FC<SheetMusicProps> = ({ chords }) => {
       style={{
         width: '100%',
         overflowX: 'auto',
-        background: '#fff9e6', // Soft light yellow-paper background matching TV Visualizer
+        background: '#fff9e6',
         padding: '6px',
         border: '2px solid #2d2424',
         borderRadius: '4px',
